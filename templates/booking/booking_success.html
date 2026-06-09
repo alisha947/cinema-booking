@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Successful - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition">
+    <div class="booking-success-wrapper">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="success-card">
+                        <div class="success-header">
+                            <i class="fas fa-check-circle"></i>
+                            <h2>Booking Successful!</h2>
+                            <p style="color:rgba(255,255,255,0.8);margin:0;">Your tickets have been confirmed</p>
+                        </div>
+                        <div class="success-body">
+                            <!-- Digital Ticket -->
+                            <div class="digital-ticket">
+                                <div class="ticket-header">
+                                    <h4><i class="fas fa-film"></i> CINEBOOK</h4>
+                                </div>
+                                <div class="ticket-body">
+                                    <div class="row mb-4">
+                                        <div class="col-4">
+                                            <img src="{{ booking.movie.poster_url }}" alt="{{ booking.movie.title }}" class="img-fluid rounded" onerror="this.src='https://via.placeholder.com/200x300/1a1a1a/e50914?text=CineBook'">
+                                        </div>
+                                        <div class="col-8">
+                                            <h4 style="font-weight:800;">{{ booking.movie.title }}</h4>
+                                            <div class="ticket-row">
+                                                <span class="ticket-label">Booking ID</span>
+                                                <span class="ticket-value" style="color:var(--accent);">{{ booking.booking_id }}</span>
+                                            </div>
+                                            <div class="ticket-row">
+                                                <span class="ticket-label">Date</span>
+                                                <span class="ticket-value">{{ booking.show.show_date|date:"l, F d, Y" }}</span>
+                                            </div>
+                                            <div class="ticket-row">
+                                                <span class="ticket-label">Time</span>
+                                                <span class="ticket-value">{{ booking.show.show_time|time:"g:i A" }}</span>
+                                            </div>
+                                            <div class="ticket-row">
+                                                <span class="ticket-label">Seats</span>
+                                                <span class="ticket-value">
+                                                    {% for seat in booking.seats.all %}
+                                                    <span class="seat-tag">{{ seat.seat_number }}</span>
+                                                    {% endfor %}
+                                                </span>
+                                            </div>
+                                            <div class="ticket-row">
+                                                <span class="ticket-label">Total Price</span>
+                                                <span class="ticket-value" style="color:var(--accent);font-size:1.2rem;">Rs. {{ booking.total_price|floatformat:0 }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- QR Code Placeholder -->
+                                    <div class="ticket-qr">
+                                        {% load static %}
+                                        <svg viewBox="0 0 100 100" width="120" height="120">
+                                            <rect x="10" y="10" width="80" height="80" rx="5" fill="white" stroke="#333" stroke-width="2"/>
+                                            <rect x="15" y="15" width="30" height="30" fill="#0d0d0d"/>
+                                            <rect x="55" y="15" width="30" height="30" fill="#0d0d0d"/>
+                                            <rect x="15" y="55" width="30" height="30" fill="#0d0d0d"/>
+                                            <rect x="55" y="55" width="12" height="12" fill="#0d0d0d"/>
+                                            <rect x="72" y="55" width="12" height="12" fill="#0d0d0d"/>
+                                            <rect x="55" y="72" width="12" height="12" fill="#0d0d0d"/>
+                                            <rect x="72" y="72" width="12" height="12" fill="#0d0d0d"/>
+                                            <rect x="40" y="40" width="20" height="20" fill="#0d0d0d"/>
+                                            <text x="50" y="95" text-anchor="middle" font-size="6" fill="#666">CineBook-{{ booking.booking_id }}</text>
+                                        </svg>
+                                        <p class="text-muted mt-2" style="font-size:0.8rem;">Scan this code at the entrance</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ticket-actions">
+                                <button onclick="printTicket()" class="btn btn-cinema"><i class="fas fa-print"></i> Print Ticket</button>
+                                <button onclick="downloadTicket()" class="btn btn-outline-cinema"><i class="fas fa-download"></i> Download Ticket</button>
+                                <a href="{% url 'home' %}" class="btn btn-outline-cinema"><i class="fas fa-home"></i> Back to Home</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

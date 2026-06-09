@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition contact-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Get In Touch</h2>
+            <p class="section-subtitle">We'd love to hear from you. Send us a message!</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="contact-info-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <h5>Location</h5>
+                        <p>Durbar Marg, Kathmandu, Nepal</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h5>Phone</h5>
+                        <p>+977 1-4XXXXXX</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h5>Email</h5>
+                        <p>info@qfxcinemas.com</p>
+                    </div>
+                </div>
+                <div class="contact-info-card">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h5>Working Hours</h5>
+                        <p>Sun - Sat: 9:00 AM - 11:00 PM</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="contact-form-wrapper">
+                    <h4 class="mb-4"><i class="fas fa-paper-plane"></i> Send us a Message</h4>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Your Name</label>
+                                {{ form.name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Your Email</label>
+                                {{ form.email }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Subject</label>
+                                {{ form.subject }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Message</label>
+                                {{ form.message }}
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-cinema"><i class="fas fa-paper-plane"></i> Send Message</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Movies - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition">
+    <div class="movies-header">
+        <div class="container">
+            <h1 class="section-title" style="text-align:center;display:block;"><i class="fas fa-film"></i> Movie Catalog</h1>
+            <p class="section-subtitle" style="text-align:center;">Browse our collection of the latest blockbusters</p>
+        </div>
+    </div>
+
+    <section class="section-padding">
+        <div class="container">
+            <!-- Filters -->
+            <div class="filter-section">
+                <form method="GET" action="{% url 'movies' %}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text" style="background:var(--bg-primary);border:1px solid var(--glass-border);color:var(--text-muted);border-right:none;">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" name="q" class="form-control" placeholder="Search movies..." value="{{ query }}" style="border-left:none;">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="genre" class="form-select">
+                                <option value="">All Genres</option>
+                                {% for g in genres %}
+                                <option value="{{ g }}" {% if current_genre == g %}selected{% endif %}>{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="language" class="form-select">
+                                <option value="">All Languages</option>
+                                {% for lang in languages %}
+                                <option value="{{ lang }}" {% if current_language == lang %}selected{% endif %}>{{ lang }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="sort" class="form-select">
+                                <option value="">Latest</option>
+                                <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+                                <option value="title" {% if current_sort == 'title' %}selected{% endif %}>A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results -->
+            <div class="row g-4">
+                {% for movie in movies %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="movie-card">
+                        <div class="movie-card-poster">
+                            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x600/1a1a1a/e50914?text=CineBook'">
+                            <div class="movie-card-overlay">
+                                <a href="{% url 'movie_detail' movie.id %}" class="btn btn-cinema w-100"><i class="fas fa-info-circle"></i> View Details</a>
+                            </div>
+                            <div class="movie-card-rating">
+                                <i class="fas fa-star"></i> {{ movie.rating }}
+                            </div>
+                            {% if user.is_authenticated %}
+                            <a href="{% url 'toggle_favorite' movie.id %}" class="movie-card-favorite {% if movie.id in favorites %}active{% endif %}">
+                                <i class="fas fa-heart"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="movie-card-body">
+                            <h5 class="movie-card-title">{{ movie.title }}</h5>
+                            <div class="movie-card-info">
+                                <span><i class="fas fa-tag"></i> {{ movie.genre }}</span>
+                                <span><i class="far fa-clock"></i> {{ movie.duration }}</span>
+                            </div>
+                            <div class="movie-card-info">
+                                <span><i class="fas fa-calendar-alt"></i> {{ movie.release_date|date:"M d, Y" }}</span>
+                            </div>
+                            <a href="{% url 'movie_detail' movie.id %}" class="movie-card-btn"><i class="fas fa-ticket-alt"></i> View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h4>No Movies Found</h4>
+                        <p>Try adjusting your search or filter criteria</p>
+                        <a href="{% url 'movies' %}" class="btn btn-cinema"><i class="fas fa-redo"></i> Reset Filters</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

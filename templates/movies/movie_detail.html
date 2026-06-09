@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ movie.title }} - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition">
+    <!-- Movie Banner -->
+    <div class="movie-detail-banner" style="background-image: url('{% if movie.banner_url %}{{ movie.banner_url }}{% else %}{{ movie.poster_url }}{% endif %}');">
+        <div class="container movie-detail-content">
+            <div class="row align-items-end">
+                <div class="col-lg-3 col-md-4">
+                    <div class="movie-detail-poster">
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="img-fluid" onerror="this.src='https://via.placeholder.com/400x600/1a1a1a/e50914?text=CineBook'">
+                    </div>
+                </div>
+                <div class="col-lg-9 col-md-8">
+                    <h1 class="movie-detail-title">{{ movie.title }}</h1>
+                    <div class="movie-detail-meta">
+                        <span><i class="fas fa-star"></i> {{ movie.rating }}/10</span>
+                        <span><i class="fas fa-tag"></i> {{ movie.genre }}</span>
+                        <span><i class="far fa-clock"></i> {{ movie.duration }} min</span>
+                        <span><i class="fas fa-language"></i> {{ movie.language }}</span>
+                        <span><i class="fas fa-calendar-alt"></i> {{ movie.release_date|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="movie-detail-rating">
+                        <span class="stars">
+                            {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= movie.rating %}
+                            <i class="fas fa-star"></i>
+                            {% else %}
+                            <i class="far fa-star"></i>
+                            {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="rating-value">{{ movie.rating }}</span>
+                    </div>
+                    <p class="movie-detail-description">{{ movie.description }}</p>
+                    <div class="movie-detail-info">
+                        <span class="label">Director:</span>
+                        <span class="value">{{ movie.director }}</span>
+                        <span class="label">Cast:</span>
+                        <span class="value">{{ movie.cast }}</span>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'toggle_favorite' movie.id %}" class="btn btn-outline-cinema">
+                            <i class="{% if is_favorite %}fas fa-heart{% else %}fa-regular fa-heart{% endif %}"></i>
+                            {% if is_favorite %}Remove from Favorites{% else %}Add to Favorites{% endif %}
+                        </a>
+                        {% endif %}
+                        {% if movie.trailer_url %}
+                        <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-cinema"><i class="fab fa-youtube"></i> Watch Trailer</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trailer Section -->
+    {% if movie.trailer_url %}
+    <section class="trailer-section">
+        <div class="container">
+            <h2 class="section-title" style="display:block;text-align:center;margin-bottom:30px;"><i class="fab fa-youtube"></i> Official Trailer</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="trailer-container">
+                        <iframe src="{{ movie.trailer_url }}" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Showtimes -->
+    <section class="showtimes-section">
+        <div class="container">
+            <h2 class="section-title" style="display:block;text-align:center;margin-bottom:30px;"><i class="fas fa-clock"></i> Showtimes</h2>
+            {% if shows %}
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    {% regroup shows by show_date as date_list %}
+                    {% for date_group in date_list %}
+                    <div class="showtime-card">
+                        <div class="showtime-date">
+                            <i class="fas fa-calendar-day"></i> {{ date_group.grouper|date:"l, F d, Y" }}
+                        </div>
+                        <div class="showtime-buttons">
+                            {% for show in date_group.list %}
+                            <a href="{% url 'seat_booking' show.id %}" class="showtime-btn">{{ show.show_time|time:"g:i A" }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center">
+                <div class="empty-state">
+                    <i class="fas fa-clock"></i>
+                    <h4>No Showtimes Available</h4>
+                    <p>Showtimes for this movie will be announced soon.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

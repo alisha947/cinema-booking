@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition admin-dashboard">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-cog"></i> Admin Dashboard</h2>
+            <a href="{% url 'admin:index' %}" class="btn btn-cinema"><i class="fas fa-external-link-alt"></i> Django Admin</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon movies"><i class="fas fa-film"></i></div>
+                    <div class="stat-info">
+                        <h3>{{ total_movies }}</h3>
+                        <p>Total Movies</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon users"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3>{{ total_users }}</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bookings"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="stat-info">
+                        <h3>{{ total_bookings }}</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon revenue"><i class="fas fa-rupee-sign"></i></div>
+                    <div class="stat-info">
+                        <h3>Rs. {{ total_revenue|floatformat:0 }}</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="filter-section">
+                    <h4 class="mb-3"><i class="fas fa-history"></i> Recent Bookings</h4>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover" style="margin:0;">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>User</th>
+                                    <th>Movie</th>
+                                    <th>Seats</th>
+                                    <th>Total</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><span style="color:var(--accent);font-weight:600;">{{ booking.booking_id }}</span></td>
+                                    <td>{{ booking.user.username }}</td>
+                                    <td>{{ booking.movie.title }}</td>
+                                    <td>{% for seat in booking.seats.all %}{{ seat.seat_number }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                                    <td>Rs. {{ booking.total_price|floatformat:0 }}</td>
+                                    <td>{{ booking.booking_date|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No bookings yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="filter-section">
+                    <h4 class="mb-3"><i class="fas fa-film"></i> Quick Actions</h4>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin:movies_movie_add' %}" class="btn btn-cinema"><i class="fas fa-plus"></i> Add Movie</a>
+                        <a href="{% url 'admin:booking_show_add' %}" class="btn btn-outline-cinema"><i class="fas fa-clock"></i> Add Showtime</a>
+                        <a href="{% url 'admin:movies_movie_changelist' %}" class="btn btn-outline-cinema"><i class="fas fa-edit"></i> Manage Movies</a>
+                        <a href="{% url 'admin:booking_booking_changelist' %}" class="btn btn-outline-cinema"><i class="fas fa-ticket-alt"></i> Manage Bookings</a>
+                        <a href="{% url 'admin:auth_user_changelist' %}" class="btn btn-outline-cinema"><i class="fas fa-users"></i> View Users</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

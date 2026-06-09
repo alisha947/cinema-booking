@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Select Seats - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-transition">
+    <div class="seat-booking-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="mb-4">
+                        <h2><i class="fas fa-ticket-alt"></i> Select Your Seats</h2>
+                        <p class="text-secondary">
+                            <i class="fas fa-film"></i> {{ show.movie.title }}
+                            <span class="mx-2">|</span>
+                            <i class="fas fa-calendar-alt"></i> {{ show.show_date|date:"M d, Y" }}
+                            <span class="mx-2">|</span>
+                            <i class="fas fa-clock"></i> {{ show.show_time|time:"g:i A" }}
+                        </p>
+                    </div>
+
+                    <!-- Cinema Screen -->
+                    <div class="cinema-screen">
+                        <div class="cinema-screen-text">SCREEN THIS WAY</div>
+                        <div class="cinema-screen-curve"></div>
+                    </div>
+
+                    <!-- Seat Layout -->
+                    <form method="POST" action="{% url 'seat_booking' show.id %}" id="seat-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="seats" id="selected-seats-input" value="">
+                        <input type="hidden" id="price-per-seat" value="400">
+
+                        <div class="seat-layout">
+                            {% for row_data in rows %}
+                            <div class="seat-row">
+                                <div class="seat-row-label">{{ row_data.row }}</div>
+                                {% for seat in row_data.seats %}
+                                <div class="seat {% if seat.status == 'booked' %}booked{% else %}available{% endif %}"
+                                     data-seat="{{ seat.seat_number }}"
+                                     data-status="{{ seat.status }}"
+                                     {% if seat.status == 'booked' %}title="Booked"{% endif %}>
+                                    {% if seat.status != 'booked' %}
+                                    <span style="font-size:0.6rem;opacity:0.5;">{{ seat.seat_number }}</span>
+                                    {% else %}
+                                    <i class="fas fa-times" style="font-size:0.7rem;"></i>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                                <div class="seat-row-label">{{ row_data.row }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="seat-legend">
+                            <div class="seat-legend-item">
+                                <div class="seat-legend-box available"></div>
+                                Available
+                            </div>
+                            <div class="seat-legend-item">
+                                <div class="seat-legend-box selected"></div>
+                                Selected
+                            </div>
+                            <div class="seat-legend-item">
+                                <div class="seat-legend-box booked"></div>
+                                Booked
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="booking-summary">
+                        <h4><i class="fas fa-receipt"></i> Booking Summary</h4>
+
+                        <div class="summary-item">
+                            <span class="summary-label"><i class="fas fa-film"></i> Movie</span>
+                            <span class="summary-value">{{ show.movie.title }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label"><i class="fas fa-calendar-alt"></i> Date</span>
+                            <span class="summary-value">{{ show.show_date|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label"><i class="fas fa-clock"></i> Time</span>
+                            <span class="summary-value">{{ show.show_time|time:"g:i A" }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label"><i class="fas fa-tag"></i> Price per seat</span>
+                            <span class="summary-value">Rs. 400</span>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="summary-label mb-2">Selected Seats</div>
+                            <div id="selected-seats-display">
+                                <span class="text-muted">No seats selected</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label"><i class="fas fa-chair"></i> Seat Count</span>
+                            <span class="summary-value" id="seat-count">0</span>
+                        </div>
+
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span class="total-price" id="total-price">Rs. 0</span>
+                        </div>
+
+                        <button type="submit" form="seat-form" class="btn btn-cinema w-100 mt-3" id="book-now-btn" disabled>
+                            <i class="fas fa-ticket-alt"></i> Book Now
+                        </button>
+                        <p class="text-muted text-center mt-2" style="font-size:0.8rem;">
+                            <i class="fas fa-info-circle"></i> Please login to book seats
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

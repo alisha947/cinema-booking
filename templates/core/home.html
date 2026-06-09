@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CineBook - Premium Cinema Experience{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" id="home">
+    <div class="hero-carousel">
+        {% for movie in featured_movies %}
+        <div class="hero-slide {% if forloop.first %}active{% endif %}" style="background-image: url('{% if movie.banner_url %}{{ movie.banner_url }}{% else %}https://via.placeholder.com/1920x800/1a1a1a/e50914?text=CineBook{% endif %}');"></div>
+        {% endfor %}
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-badge"><i class="fas fa-star"></i> Premium Cinema Experience</div>
+                <h1 class="hero-title">Experience <span>Cinema</span><br>Like Never Before</h1>
+                <p class="hero-subtitle">Premium cinema. Unforgettable moments.</p>
+                <div class="hero-buttons">
+                    <a href="{% url 'movies' %}" class="btn btn-cinema"><i class="fas fa-ticket-alt"></i> Book Tickets Now</a>
+                    <a href="#now-showing" class="btn btn-outline-cinema"><i class="fas fa-film"></i> Browse Movies</a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                {% if featured_movies.0 %}
+                <div class="hero-poster-wrapper">
+                    <div class="hero-poster-glow"></div>
+                    <div class="hero-poster">
+                        <div class="hero-poster-frame">
+                            <img src="{{ featured_movies.0.poster_url }}" alt="{{ featured_movies.0.title }}" class="hero-poster-img">
+                            <div class="hero-poster-badge">
+                                <span class="hero-poster-rating"><i class="fas fa-star"></i> {{ featured_movies.0.rating }}</span>
+                            </div>
+                            <div class="hero-poster-info">
+                                <h4 class="hero-poster-title">{{ featured_movies.0.title }}</h4>
+                                <a href="{% url 'movie_detail' featured_movies.0.id %}" class="hero-poster-btn"><i class="fas fa-ticket-alt"></i> Book Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Now Showing -->
+<section class="section-padding" id="now-showing">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Now Showing</h2>
+            <p class="section-subtitle">Catch the hottest movies playing right now on the big screen</p>
+        </div>
+        <div class="row g-4">
+            {% for movie in now_showing %}
+            <div class="col-lg-4 col-md-6">
+                <div class="movie-card">
+                    <div class="movie-card-poster">
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x600/1a1a1a/e50914?text=CineBook'">
+                        <div class="movie-card-overlay">
+                            <a href="{% url 'movie_detail' movie.id %}" class="btn btn-cinema w-100"><i class="fas fa-info-circle"></i> View Details</a>
+                        </div>
+                        <div class="movie-card-rating">
+                            <i class="fas fa-star"></i> {{ movie.rating }}
+                        </div>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'toggle_favorite' movie.id %}" class="movie-card-favorite {% if movie.id in favorites %}active{% endif %}">
+                            <i class="fas fa-heart"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-card-title">{{ movie.title }}</h5>
+                        <div class="movie-card-info">
+                            <span><i class="fas fa-tag"></i> {{ movie.genre }}</span>
+                            <span><i class="far fa-clock"></i> {{ movie.duration }} min</span>
+                        </div>
+                        <a href="{% url 'movie_detail' movie.id %}" class="movie-card-btn"><i class="fas fa-ticket-alt"></i> Book Now</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-film"></i>
+                    <h4>No Movies Available</h4>
+                    <p>Check back soon for new releases!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Coming Soon -->
+{% if coming_soon %}
+<section class="section-padding" style="background: var(--bg-secondary);">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Coming Soon</h2>
+            <p class="section-subtitle">Get ready for the most anticipated upcoming releases</p>
+        </div>
+        <div class="row g-4">
+            {% for movie in coming_soon %}
+            <div class="col-lg-4 col-md-6">
+                <div class="coming-soon-card">
+                    <div class="coming-soon-poster">
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x600/1a1a1a/e50914?text=CineBook'">
+                        <div class="coming-soon-overlay">
+                            {% if movie.trailer_url %}
+                            <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-outline-cinema"><i class="fab fa-youtube"></i> Watch Trailer</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="coming-soon-body">
+                        <h5>{{ movie.title }}</h5>
+                        <p class="release-date"><i class="fas fa-calendar-alt"></i> {{ movie.release_date|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features -->
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-ticket-alt"></i>
+                    <h4>Easy Booking</h4>
+                    <p>Book your favorite seats online with our simple and secure booking system.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-couch"></i>
+                    <h4>Premium Comfort</h4>
+                    <p>Experience luxury seating with state-of-the-art sound and visual systems.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-wifi"></i>
+                    <h4>Best Experience</h4>
+                    <p>Enjoy the latest blockbusters in stunning detail with our premium screens.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

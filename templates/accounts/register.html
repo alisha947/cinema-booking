@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - CineBook{% endblock %}
+
+{% block content %}
+<div class="auth-section">
+    <div class="auth-bg" style="background-image: url('https://image.tmdb.org/t/p/original/8Y43P3sPFKGmR5mGEsDzB7Cj99g.jpg');"></div>
+    <div class="auth-card">
+        <div class="auth-brand">
+            <i class="fas fa-film"></i>
+            <h3>Create Account</h3>
+            <p class="text-muted">Join CineBook for the best movie experience</p>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-danger" style="background:rgba(229,9,20,0.1);border:1px solid var(--accent);color:var(--accent);">
+                <i class="fas fa-exclamation-circle"></i> Please correct the errors below.
+            </div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-control" placeholder="Enter your full name" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+                {% if form.username.errors %}
+                <div class="errorlist">{{ form.username.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+                {% if form.email.errors %}
+                <div class="errorlist">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password1" class="form-control" placeholder="Create a password" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="password2" class="form-control" placeholder="Confirm your password" required>
+                {% if form.password2.errors %}
+                <div class="errorlist">{{ form.password2.errors }}</div>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn btn-cinema"><i class="fas fa-user-plus"></i> Create Account</button>
+            <div class="auth-links">
+                <span class="text-muted">Already have an account?</span>
+                <a href="{% url 'login' %}"> Sign In</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

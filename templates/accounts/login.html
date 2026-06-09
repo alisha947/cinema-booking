@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - CineBook{% endblock %}
+
+{% block content %}
+<div class="auth-section">
+    <div class="auth-bg" style="background-image: url('https://image.tmdb.org/t/p/original/8Y43P3sPFKGmR5mGEsDzB7Cj99g.jpg');"></div>
+    <div class="auth-card">
+        <div class="auth-brand">
+            <i class="fas fa-film"></i>
+            <h3>Welcome Back</h3>
+            <p class="text-muted">Sign in to continue to CineBook</p>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-cinema"><i class="fas fa-sign-in-alt"></i> Login</button>
+            <div class="auth-links">
+                <a href="#">Forgot Password?</a>
+                <br><br>
+                <span class="text-muted">Don't have an account?</span>
+                <a href="{% url 'register' %}"> Create Account</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
